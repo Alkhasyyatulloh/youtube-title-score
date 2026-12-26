@@ -1,0 +1,21 @@
+name: 'YouTube Title Score'
+description: 'Score a video title: length, hook words, numbers, clarity.'
+author: 'Al Kh'
+branding:
+  icon: 'play'
+  color: 'red'
+inputs:
+  path:
+    description: 'File to check'
+    required: false
+    default: 'title.txt'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        f="${{ inputs.path }}"
+        test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+        t=$(cat "$f"); echo "Title: $t"; echo "Chars: ${#t}"
+        [ ${#t} -gt 60 ] && echo "::warning::Title over 60 chars may truncate"
+        echo "$t" | grep -qiE '[0-9]|never|secret|stop|why|how' && echo "Hook signal found" || echo "::warning::No hook signal"
